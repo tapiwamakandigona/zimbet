@@ -13,12 +13,23 @@ function formatUsername(username: string): string {
     return username.replace(/^zm-/i, '')
 }
 
+const GAMES = [
+    { id: 'aviator', name: 'Aviator', desc: 'Predict the crash point', image: '✈️', color: '#e23333', link: '/casino/aviator', hot: true },
+    { id: 'mines', name: 'Mines', desc: 'Avoid the bombs', image: '💎', color: '#f59e0b', link: '/casino/mines' },
+    { id: 'dice', name: 'Dice', desc: 'Roll high or low', image: '🎲', color: '#3b82f6', link: '/casino/dice' },
+    { id: 'coinflip', name: 'Coin Flip', desc: 'Heads or Tails?', image: '🪙', color: '#10b981', link: '/casino/coinflip' },
+    { id: 'wheel', name: 'Wheel', desc: 'Spin to win big', image: '🎡', color: '#8b5cf6', link: '/casino/wheel' },
+    { id: 'plinko', name: 'Plinko', desc: 'Drop the ball to win', image: '🎯', color: '#ec4899', link: '/casino/plinko', new: true },
+]
+
 export function FeatureDashboard() {
     const { zimBetAccount, signOut } = useAuth()
     const navigate = useNavigate()
     const [searchParams, setSearchParams] = useSearchParams()
     const [view, setView] = useState<'games' | 'wallet' | 'leaderboard'>('games')
     const [muted, setMuted] = useState(soundManager.isMuted())
+    // These existing simulated counts should not change on unrelated UI updates.
+    const [playerCounts] = useState(() => GAMES.map(() => Math.floor(Math.random() * 200) + 50))
 
     // Read view from URL params (for mobile menu deep links)
     useEffect(() => {
@@ -34,14 +45,6 @@ export function FeatureDashboard() {
         setMuted(soundManager.toggleMute())
     }
 
-    const GAMES = [
-        { id: 'aviator', name: 'Aviator', desc: 'Predict the crash point', image: '✈️', color: '#e23333', link: '/casino/aviator', hot: true },
-        { id: 'mines', name: 'Mines', desc: 'Avoid the bombs', image: '💎', color: '#f59e0b', link: '/casino/mines' },
-        { id: 'dice', name: 'Dice', desc: 'Roll high or low', image: '🎲', color: '#3b82f6', link: '/casino/dice' },
-        { id: 'coinflip', name: 'Coin Flip', desc: 'Heads or Tails?', image: '🪙', color: '#10b981', link: '/casino/coinflip' },
-        { id: 'wheel', name: 'Wheel', desc: 'Spin to win big', image: '🎡', color: '#8b5cf6', link: '/casino/wheel' },
-        { id: 'plinko', name: 'Plinko', desc: 'Drop the ball to win', image: '🎯', color: '#ec4899', link: '/casino/plinko', new: true },
-    ]
 
     const displayUsername = zimBetAccount ? formatUsername(zimBetAccount.username) : 'Player'
 
@@ -134,7 +137,7 @@ export function FeatureDashboard() {
                         <div className="fd-section">
                             <h2>All Games</h2>
                             <div className="fd-grid">
-                                {GAMES.map(game => (
+                                {GAMES.map((game, index) => (
                                     <div key={game.id} className="fd-game-card" onClick={() => navigate(game.link)}>
                                         <div className="fd-card-thumb" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '4rem', background: `linear-gradient(135deg, ${game.color}15, ${game.color}05)` }}>
                                             {game.image}
@@ -147,7 +150,7 @@ export function FeatureDashboard() {
                                             <div className="fd-card-footer">
                                                 <div className="fd-live-badge">
                                                     <div className="fd-live-dot"></div>
-                                                    <span>{Math.floor(Math.random() * 200) + 50} Playing</span>
+                                                    <span>{playerCounts[index]} Playing</span>
                                                 </div>
                                                 <span className="fd-play-arrow">JOIN TABLE →</span>
                                             </div>
