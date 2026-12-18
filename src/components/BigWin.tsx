@@ -10,6 +10,12 @@ interface BigWinProps {
 export function BigWin({ amount, multiplier, onComplete }: BigWinProps) {
     const [animatedAmount, setAnimatedAmount] = useState(0)
     const [phase, setPhase] = useState<'enter' | 'count' | 'exit'>('enter')
+    // Keep each particle's trajectory stable throughout the count-up renders.
+    const [particles] = useState(() => Array.from({ length: 20 }, () => ({
+        '--delay': `${Math.random() * 2}s`,
+        '--x': `${Math.random() * 200 - 100}px`,
+        '--rotate': `${Math.random() * 360}deg`
+    } as React.CSSProperties)))
 
     useEffect(() => {
         // Enter animation
@@ -44,12 +50,8 @@ export function BigWin({ amount, multiplier, onComplete }: BigWinProps) {
             <div className="bigwin-content">
                 <div className="bigwin-rays"></div>
                 <div className="bigwin-particles">
-                    {Array.from({ length: 20 }).map((_, i) => (
-                        <div key={i} className="bigwin-particle" style={{
-                            '--delay': `${Math.random() * 2}s`,
-                            '--x': `${Math.random() * 200 - 100}px`,
-                            '--rotate': `${Math.random() * 360}deg`
-                        } as React.CSSProperties} />
+                    {particles.map((style, i) => (
+                        <div key={i} className="bigwin-particle" style={style} />
                     ))}
                 </div>
 
